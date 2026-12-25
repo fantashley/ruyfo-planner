@@ -29,18 +29,31 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: python -m pytest
 
+  # The same tests against nixpkgs' packages, which is what the server runs, and
+  # a build of the package itself.
+  nix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - run: nix flake check --print-build-logs
+
   # A single, stable required check for branch protection: it stays green/red
   # with the whole matrix but its name never changes when the matrix does.
   ci-success:
     name: CI success
     if: ${{ always() }}
-    needs: test
+    needs: [test, nix]
     runs-on: ubuntu-latest
     steps:
-      - name: Verify the test matrix passed
+      - name: Verify the test matrix and the Nix build passed
         run: |
           if [ "${{ needs.test.result }}" != "success" ]; then
             echo "test matrix did not succeed: ${{ needs.test.result }}"
+            exit 1
+          fi
+          if [ "${{ needs.nix.result }}" != "success" ]; then
+            echo "Nix build did not succeed: ${{ needs.nix.result }}"
             exit 1
           fi
           echo "all test jobs passed"
