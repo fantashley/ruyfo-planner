@@ -17,7 +17,7 @@
       forAllSystems = nixpkgs.lib.genAttrs systems;
       mkZipcodes =
         pkgs:
-        pkgs.python313Packages.buildPythonPackage rec {
+        pkgs.python314Packages.buildPythonPackage rec {
           pname = "zipcodes";
           version = "1.3.0";
           pyproject = true;
@@ -27,12 +27,12 @@
             hash = "sha256-ao1mP4R3tUgGsK8BvZC/orqI6Oeb6CSkTjdpfGnQZO8=";
           };
 
-          build-system = [ pkgs.python313Packages.setuptools ];
+          build-system = [ pkgs.python314Packages.setuptools ];
         };
       mkPythonEnv =
         pkgs:
         let
-          python = pkgs.python313;
+          python = pkgs.python314;
           zipcodes = mkZipcodes pkgs;
         in
         python.withPackages (

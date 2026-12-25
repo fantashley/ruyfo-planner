@@ -15,9 +15,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Matches the supported floor (pyproject requires-python >= 3.13) and the
-        # version the app is deployed on (flake.nix uses python313).
-        python-version: ["3.13"]
+        # The supported floor (pyproject requires-python >= 3.13) and the version
+        # the app is deployed on (flake.nix uses python314).
+        python-version: ["3.13", "3.14"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
