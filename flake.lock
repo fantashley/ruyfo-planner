@@ -18,7 +18,24 @@
     },
     "root": {
       "inputs": {
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "zipcodes": "zipcodes"
+      }
+    },
+    "zipcodes": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793586184,
+        "narHash": "sha256-MWaQmFvhYkx5fhA8/TmEA6l9WSUA21BOoFwKgi5R7sw=",
+        "owner": "seanpianka",
+        "repo": "zipcodes",
+        "rev": "6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719",
+        "type": "github"
+      },
+      "original": {
+        "owner": "seanpianka",
+        "repo": "zipcodes",
+        "type": "github"
       }
     }
   },

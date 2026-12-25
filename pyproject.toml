@@ -15,7 +15,7 @@ dependencies = [
     "ortools>=9.10",
     "jinja2",
     "python-multipart",
-    "zipcodes",
+    "zipcodes>=3",
 ]
 
 [project.optional-dependencies]
