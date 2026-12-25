@@ -78,6 +78,25 @@
         }
       );
 
+      # The server runs nixpkgs' packages, not the PyPI ones that CI's other test
+      # job installs, so `nix flake check` runs the tests against those.
+      checks = forAllSystems (
+        system:
+        let
+          pkgs = import nixpkgs { inherit system; };
+        in
+        {
+          package = self.packages.${system}.default;
+          tests = pkgs.runCommand "ruyfo-planner-tests" { nativeBuildInputs = [ (mkPythonEnv pkgs) ]; } ''
+            cp -r ${self} src
+            chmod -R u+w src
+            cd src
+            python -m pytest
+            touch $out
+          '';
+        }
+      );
+
       nixosModules.default = import ./nixos/ruyfo-planner.nix self;
 
       devShells = forAllSystems (
