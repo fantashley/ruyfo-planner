@@ -3,10 +3,21 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # Not in nixpkgs. An input, so `nix flake update` updates it with no hashes
+    # to edit. It follows the default branch, which upstream releases from.
+    zipcodes = {
+      url = "github:seanpianka/zipcodes";
+      flake = false;
+    };
   };
 
   outputs =
-    { self, nixpkgs, ... }:
+    {
+      self,
+      nixpkgs,
+      zipcodes,
+      ...
+    }:
     let
       systems = [
         "aarch64-darwin"
@@ -17,23 +28,26 @@
       forAllSystems = nixpkgs.lib.genAttrs systems;
       mkZipcodes =
         pkgs:
-        pkgs.python314Packages.buildPythonPackage rec {
+        pkgs.python314Packages.buildPythonPackage {
           pname = "zipcodes";
-          version = "1.3.0";
+          version = (nixpkgs.lib.importTOML "${zipcodes}/Cargo.toml").workspace.package.version;
           pyproject = true;
 
-          src = pkgs.fetchPypi {
-            inherit pname version;
-            hash = "sha256-ao1mP4R3tUgGsK8BvZC/orqI6Oeb6CSkTjdpfGnQZO8=";
-          };
+          src = zipcodes;
 
-          build-system = [ pkgs.python314Packages.setuptools ];
+          cargoDeps = pkgs.rustPlatform.importCargoLock { lockFile = "${zipcodes}/Cargo.lock"; };
+
+          nativeBuildInputs = with pkgs.rustPlatform; [
+            cargoSetupHook
+            maturinBuildHook
+          ];
+
+          pythonImportsCheck = [ "zipcodes" ];
         };
       mkPythonEnv =
         pkgs:
         let
           python = pkgs.python314;
-          zipcodes = mkZipcodes pkgs;
         in
         python.withPackages (
           ps: with ps; [
@@ -44,7 +58,7 @@
             python-multipart
             sqlmodel
             uvicorn
-            zipcodes
+            (mkZipcodes pkgs)
           ]
         );
     in

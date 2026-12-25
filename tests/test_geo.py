@@ -22,6 +22,24 @@ def test_unknown_zip_raises():
         geo.latlon("00000")
 
 
+def test_zip_with_non_ascii_digits_is_unknown():
+    import pytest
+
+    for z in ("５５０２１", "5502５"):
+        with pytest.raises(geo.UnknownZip):
+            geo.latlon(z)
+        assert geo.place_name(z) == z
+
+
+def test_zip_without_a_location_is_unknown(monkeypatch):
+    import pytest
+
+    # The data gives 0,0 for a ZIP it can't place. Which ones varies by release.
+    monkeypatch.setattr(geo, "_matching", lambda z: [{"lat": "0.0", "long": "0.0"}])
+    with pytest.raises(geo.UnknownZip):
+        geo.latlon("00001")
+
+
 def test_faribault_mankato_distance_is_realistic():
     # Real road distance is ~50 mi; straight-line is a bit less.
     d = geo.zip_distance_miles("55021", "56001")

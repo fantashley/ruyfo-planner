@@ -70,6 +70,17 @@ def test_lonely_drive_home_tonight_is_infeasible():
     assert sol.message
 
 
+def test_stored_zip_without_a_location_names_the_person():
+    people = [
+        Person(id="a", name="Ann", home_zip="55021", has_car=True),
+        Person(id="b", name="Bob", home_zip="00000"),
+    ]
+    sol = solve(Problem(route=ROUTE, people=people))
+    assert sol.status == "infeasible"
+    assert "Bob (00000)" in sol.message
+    assert "Ann" not in sol.message
+
+
 def test_drive_home_tonight_with_dropper_and_supporter():
     # Ann insists on driving home tonight -> she must drop her car at the finish
     # the night before, which only works because Carl (a non-riding supporter)

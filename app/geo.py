@@ -26,22 +26,31 @@ def normalize_zip(value: str | int) -> str:
     return digits[:5]
 
 
+def _matching(z: str) -> list[dict]:
+    # zipcodes panics on digits outside ASCII, which str.isdigit() lets through.
+    return zipcodes.matching(z) if z.isascii() else []
+
+
 @lru_cache(maxsize=None)
 def latlon(zip_code: str | int) -> tuple[float, float]:
     """Return (latitude, longitude) for a ZIP code."""
     z = normalize_zip(zip_code)
-    matches = zipcodes.matching(z)
+    matches = _matching(z)
     if not matches:
         raise UnknownZip(f"ZIP code {z!r} not found")
     rec = matches[0]
-    return (float(rec["lat"]), float(rec["long"]))
+    point = (float(rec["lat"]), float(rec["long"]))
+    # How the data marks a ZIP with no known location (military mail, mostly).
+    if point == (0.0, 0.0):
+        raise UnknownZip(f"ZIP code {z!r} has no location")
+    return point
 
 
 @lru_cache(maxsize=None)
 def place_name(zip_code: str | int) -> str:
     """Human-readable 'City, ST' for a ZIP, falling back to the ZIP itself."""
     z = normalize_zip(zip_code)
-    matches = zipcodes.matching(z)
+    matches = _matching(z)
     if not matches:
         return z
     rec = matches[0]

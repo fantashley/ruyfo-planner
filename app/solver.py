@@ -953,7 +953,24 @@ class _Model:
 # --------------------------------------------------------------------------- #
 
 
+def _unlocatable(problem: Problem) -> list[str]:
+    """People whose stored ZIP has no location, e.g. since a ZIP data update."""
+    names = []
+    for p in problem.people:
+        try:
+            geo.latlon(p.home_zip)
+        except geo.UnknownZip:
+            names.append(f"{p.name} ({p.home_zip})")
+    return names
+
+
 def solve(problem: Problem, time_limit_s: float = 20.0) -> Solution:
+    if names := _unlocatable(problem):
+        return Solution(
+            status="infeasible",
+            message="No location is known for the home ZIP of: " + ", ".join(names),
+        )
+
     mb = _Model(problem)
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = time_limit_s
