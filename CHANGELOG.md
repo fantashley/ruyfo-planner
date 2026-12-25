@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.5](https://github.com/fantashley/ruyfo-planner/compare/v0.6.4...v0.6.5) (2026-12-25)
+
+
+### Bug Fixes
+
+* **deps:** update zipcodes to 3.0.1 ([#45](https://github.com/fantashley/ruyfo-planner/issues/45)) ([edd687a](https://github.com/fantashley/ruyfo-planner/commit/edd687afec4dcc098b83115e3a09ed9ad1ab07fd))
+
 ## [0.6.4](https://github.com/fantashley/ruyfo-planner/compare/v0.6.3...v0.6.4) (2026-10-24)
 
 
