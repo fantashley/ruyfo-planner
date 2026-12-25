@@ -1,15 +1,37 @@
 // Renovate runs self-hosted on ashley-nuc (fantashley/dotfiles,
 // nixos/ashley-nuc/ci/renovate.nix). This replaces .github/dependabot.yml.
 //
-// GitHub Actions only: flake.lock is bumped by hand on purpose (#40).
+// The nixpkgs in flake.lock is only what CI and the dev shell use: on the
+// server, dotfiles chooses it. The zipcodes in flake.lock is what runs there.
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: ['config:recommended'],
   timezone: 'America/Chicago',
   schedule: ['before 9am on monday'],
-  enabledManagers: ['github-actions'],
+  enabledManagers: ['github-actions', 'nix'],
   semanticCommits: 'enabled',
+
+  // Renovate's nix manager is opt-in (beta). flake.lock is refreshed as a
+  // whole with `nix flake update`; per-input PRs are disabled below.
+  nix: { enabled: true },
+  // `fix`, so that release-please releases it: dotfiles deploys releases.
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ['before 9am on monday'],
+    semanticCommitType: 'fix',
+    semanticCommitScope: 'deps',
+    commitMessageAction: 'update',
+    commitMessageTopic: 'flake.lock',
+    commitMessageExtra: 'inputs',
+  },
+
   packageRules: [
+    {
+      description: 'Per-input flake bumps: lockFileMaintenance covers every input in one PR.',
+      matchManagers: ['nix'],
+      matchUpdateTypes: ['major', 'minor', 'patch', 'digest', 'pin', 'pinDigest'],
+      enabled: false,
+    },
     {
       matchManagers: ['github-actions'],
       groupName: 'GitHub Actions',
