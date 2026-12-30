@@ -28,7 +28,7 @@
       forAllSystems = nixpkgs.lib.genAttrs systems;
       mkZipcodes =
         pkgs:
-        pkgs.python314Packages.buildPythonPackage {
+        pkgs.python3Packages.buildPythonPackage {
           pname = "zipcodes";
           version = (nixpkgs.lib.importTOML "${zipcodes}/Cargo.toml").workspace.package.version;
           pyproject = true;
@@ -47,7 +47,7 @@
       mkPythonEnv =
         pkgs:
         let
-          python = pkgs.python314;
+          python = pkgs.python3;
         in
         python.withPackages (
           ps: with ps; [
