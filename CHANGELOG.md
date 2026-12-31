@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.6](https://github.com/fantashley/ruyfo-planner/compare/v0.6.5...v0.6.6) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** update flake.lock inputs ([#49](https://github.com/fantashley/ruyfo-planner/issues/49)) ([758f8ca](https://github.com/fantashley/ruyfo-planner/commit/758f8ca95006706a265223caeb5c7d3dde2de864))
+
+
+### Documentation
+
+* **ci:** say what the Python matrix is for ([#51](https://github.com/fantashley/ruyfo-planner/issues/51)) ([230531c](https://github.com/fantashley/ruyfo-planner/commit/230531c817b7819007a2849f4db2c3ef726daa75))
+
 ## [0.6.5](https://github.com/fantashley/ruyfo-planner/compare/v0.6.4...v0.6.5) (2026-12-25)
 
 
